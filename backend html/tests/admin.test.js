@@ -77,4 +77,32 @@ describe('Admin API', () => {
     expect(Array.isArray(res.body)).toBe(true);
     expect(res.body[0].fullname).toBe('Client One');
   });
+
+  test('returns revenue analytics datasets', async () => {
+    db.execute
+      .mockResolvedValueOnce([[{ daily_revenue: 1200 }]])
+      .mockResolvedValueOnce([[{ weekly_revenue: 5400 }]])
+      .mockResolvedValueOnce([[{ monthly_revenue: 22000 }]])
+      .mockResolvedValueOnce([[{ package_id: 2, package_name: 'Weekly', purchases: 11 }]])
+      .mockResolvedValueOnce([[{ trend_date: '2026-07-16', revenue: 800 }]])
+      .mockResolvedValueOnce([[{ package_id: 2, package_name: 'Weekly', purchases: 11, revenue: 5400 }]]);
+
+    db.query
+      .mockResolvedValueOnce([[{ total_customers: 78 }]])
+      .mockResolvedValueOnce([[{ active_customers: 34 }]])
+      .mockResolvedValueOnce([[{ trend_date: '2026-07-16', new_customers: 6 }]]);
+
+    const res = await request(app)
+      .get('/api/admin/reports')
+      .set(authHeader());
+
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.revenue_trend)).toBe(true);
+    expect(res.body.revenue_trend.length).toBe(7);
+    expect(Array.isArray(res.body.customer_growth)).toBe(true);
+    expect(Array.isArray(res.body.package_popularity)).toBe(true);
+    expect(res.body.package_popularity[0]).toEqual(
+      expect.objectContaining({ package_name: 'Weekly', purchases: 11, revenue: 5400 })
+    );
+  });
 });

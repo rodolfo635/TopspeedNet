@@ -207,6 +207,19 @@ exports.listPayments = async (req, res) => {
 exports.reports = async (req, res) => {
   try {
     const paidStatuses = ['completed', 'paid', 'Paid'];
+    const dayWindow = 7;
+
+    const toDateKey = (value) => new Date(value).toISOString().slice(0, 10);
+    const buildLastNDates = (days) => {
+      const result = [];
+      for (let offset = days - 1; offset >= 0; offset -= 1) {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - offset);
+        result.push(date.toISOString().slice(0, 10));
+      }
+      return result;
+    };
 
     const [dailyRows] = await pool.execute(
       `SELECT COALESCE(SUM(amount), 0) AS daily_revenue FROM payments WHERE DATE(created_at) = CURDATE() AND status IN (?, ?, ?)`,
@@ -244,12 +257,67 @@ exports.reports = async (req, res) => {
       paidStatuses
     );
 
+    const [revenueTrendRows] = await pool.execute(
+      `
+      SELECT DATE(created_at) AS trend_date, COALESCE(SUM(amount), 0) AS revenue
+      FROM payments
+      WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ? DAY)
+        AND status IN (?, ?, ?)
+      GROUP BY DATE(created_at)
+      ORDER BY DATE(created_at) ASC
+      `,
+      [dayWindow - 1, ...paidStatuses]
+    );
+
+    const [customerGrowthRows] = await pool.query(
+      `
+      SELECT DATE(created_at) AS trend_date, COUNT(*) AS new_customers
+      FROM customers
+      WHERE created_at >= DATE_SUB(CURDATE(), INTERVAL ${dayWindow - 1} DAY)
+      GROUP BY DATE(created_at)
+      ORDER BY DATE(created_at) ASC
+      `
+    );
+
+    const [packagePopularityRows] = await pool.execute(
+      `
+      SELECT p.package_id, pkg.package_name, COUNT(*) AS purchases, COALESCE(SUM(p.amount), 0) AS revenue
+      FROM payments p
+      LEFT JOIN packages pkg ON pkg.id = p.package_id
+      WHERE p.status IN (?, ?, ?)
+      GROUP BY p.package_id, pkg.package_name
+      ORDER BY purchases DESC, revenue DESC
+      LIMIT 5
+      `,
+      paidStatuses
+    );
+
+    const dateAxis = buildLastNDates(dayWindow);
+    const revenueMap = new Map(
+      (revenueTrendRows || []).map((row) => [toDateKey(row.trend_date), Number(row.revenue || 0)])
+    );
+    const customerMap = new Map(
+      (customerGrowthRows || []).map((row) => [toDateKey(row.trend_date), Number(row.new_customers || 0)])
+    );
+
+    const revenue_trend = dateAxis.map((date) => ({ date, revenue: revenueMap.get(date) || 0 }));
+    const customer_growth = dateAxis.map((date) => ({ date, new_customers: customerMap.get(date) || 0 }));
+    const package_popularity = (packagePopularityRows || []).map((row) => ({
+      package_id: row.package_id,
+      package_name: row.package_name,
+      purchases: Number(row.purchases || 0),
+      revenue: Number(row.revenue || 0)
+    }));
+
     res.json({
       daily_revenue: Number(dailyRows[0].daily_revenue || 0),
       weekly_revenue: Number(weeklyRows[0].weekly_revenue || 0),
       monthly_revenue: Number(monthlyRows[0].monthly_revenue || 0),
       total_customers: Number(customerRows[0].total_customers || 0),
       active_customers: Number(activeCustomerRows[0].active_customers || 0),
+      revenue_trend,
+      customer_growth,
+      package_popularity,
       most_popular_package: popularRows[0]
         ? {
             package_id: popularRows[0].package_id,

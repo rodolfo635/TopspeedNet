@@ -290,6 +290,44 @@ th {
   font-size: 13px;
 }
 
+.mini-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.mini-chart-row {
+  display: grid;
+  grid-template-columns: 48px 1fr 78px;
+  gap: 10px;
+  align-items: center;
+}
+
+.mini-chart-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mini-chart-bar-wrap {
+  background: #eee8da;
+  border-radius: 999px;
+  overflow: hidden;
+  height: 10px;
+}
+
+.mini-chart-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--brand), var(--accent));
+}
+
+.mini-chart-value {
+  text-align: right;
+  font-size: 12px;
+  color: var(--ink);
+  font-weight: 600;
+}
+
 @media (max-width: 1100px) {
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));

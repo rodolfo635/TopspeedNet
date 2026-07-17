@@ -58,6 +58,30 @@
         <div class="panel-head"><h2>Most Popular Package</h2></div>
         <div class="panel-body">
           <p id="popularPackage">-</p>
+          <div class="grid-2">
+            <div>
+              <h3>Revenue Trend (7 days)</h3>
+              <div id="revenueTrendChart" class="mini-chart"></div>
+            </div>
+            <div>
+              <h3>New Customers (7 days)</h3>
+              <div id="customerGrowthChart" class="mini-chart"></div>
+            </div>
+          </div>
+
+          <h3>Package Popularity</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Purchases</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="packagePopularityBody"></tbody>
+            </table>
+          </div>
           <div id="reportsMsg" class="message"></div>
         </div>
       </section>
