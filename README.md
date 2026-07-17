@@ -84,6 +84,19 @@ Representative endpoints:
 - Keep one backend process and one tunnel process active to avoid callback confusion.
 - Do not commit production secrets; keep `.env` private and use secure secret stores in production.
 
+## Hosting Strategy
+
+- Frontend static assets (`frontend html/`) should be deployed to GitHub Pages.
+- Backend API (`backend html/`) should be deployed to Render or an equivalent Node host.
+- Frontend should call the backend through `window.__CONFIG__.API_BASE_URL` rather than hardcoded localhost URLs.
+
+Current expected production URLs:
+
+- Frontend: `https://rodolfo635.github.io/TopspeedNet/`
+- Backend API: `https://topspeednet-api.onrender.com`
+
+See `docs/DEPLOYMENT.md` and `render.yaml` for concrete setup.
+
 ## Branching and Releases
 
 - `main`: stable release branch.

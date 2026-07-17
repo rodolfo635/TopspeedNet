@@ -2,6 +2,19 @@ function getAdminToken() {
   return localStorage.getItem('adminToken');
 }
 
+const API_BASE_URL =
+  window.__CONFIG__?.API_BASE_URL ||
+  (window.location.hostname.includes('github.io')
+    ? 'https://topspeednet-api.onrender.com'
+    : 'http://localhost:3000');
+
+const API_BASE = String(API_BASE_URL).replace(/\/$/, '');
+
+function apiUrl(path) {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${normalized}`;
+}
+
 function logoutAdmin() {
   localStorage.removeItem('adminToken');
   window.location.href = 'login.html';
@@ -26,7 +39,7 @@ async function adminFetch(path, options = {}) {
     ...(options.headers || {})
   };
 
-  const res = await fetch(path, { ...options, headers });
+  const res = await fetch(apiUrl(path), { ...options, headers });
   if (res.status === 401) {
     logoutAdmin();
     throw new Error('Session expired');

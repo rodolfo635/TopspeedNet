@@ -5,6 +5,19 @@ const heroShopNow = document.getElementById("hero-shop-now");
 const menuToggle = document.getElementById('menu-toggle');
 const siteNav = document.getElementById('site-nav');
 
+const API_BASE_URL =
+  window.__CONFIG__?.API_BASE_URL ||
+  (window.location.hostname.includes('github.io')
+    ? 'https://topspeednet-api.onrender.com'
+    : 'http://localhost:3000');
+
+const API_BASE = String(API_BASE_URL).replace(/\/$/, '');
+
+function apiUrl(path) {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE}${normalized}`;
+}
+
 if (menuToggle && siteNav) {
   menuToggle.addEventListener('click', () => {
     const isOpen = siteNav.classList.toggle('open');
@@ -60,7 +73,7 @@ if (statusEl && productsEl) {
   statusEl.hidden = false;
   statusEl.innerText = "Loading products...";
 
-  fetch("/api/products")
+  fetch(apiUrl('/api/products'))
     .then(response => response.json())
     .then(products => {
       statusEl.hidden = true;
@@ -100,7 +113,7 @@ if (registerForm) {
     const password = document.getElementById('password').value;
 
     try {
-      const res = await fetch('/api/register', {
+      const res = await fetch(apiUrl('/api/register'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ fullname, email, phone, password })
@@ -125,7 +138,7 @@ if (loginForm) {
     const password = document.getElementById('loginPassword').value;
 
     try {
-      const res = await fetch('/api/login', {
+      const res = await fetch(apiUrl('/api/login'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email, password })
@@ -217,7 +230,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
       const runPoll = async () => {
         attempts += 1;
         try {
-          const res = await fetch(`/api/customer/payment-status/${encodeURIComponent(checkoutRequestId)}`, {
+          const res = await fetch(apiUrl(`/api/customer/payment-status/${encodeURIComponent(checkoutRequestId)}`), {
             headers: { 'Authorization': `Bearer ${token}` }
           });
           const data = await res.json();
@@ -240,7 +253,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
             const shouldQueryMpesa = attempts === 1 || attempts % 2 === 0 || attempts === maxAttempts;
 
             if (shouldQueryMpesa) {
-              const queryRes = await fetch('/api/mpesa/query', {
+              const queryRes = await fetch(apiUrl('/api/mpesa/query'), {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -293,7 +306,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
     const loadActivePackage = async () => {
       if (!activePackageEl) return;
       try {
-        const res = await fetch('/api/customer/active-package', {
+        const res = await fetch(apiUrl('/api/customer/active-package'), {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const active = await res.json();
@@ -327,7 +340,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
       if (!paymentHistoryEl) return;
 
       try {
-        const res = await fetch('/api/customer/payments?limit=10', {
+        const res = await fetch(apiUrl('/api/customer/payments?limit=10'), {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const payments = await res.json();
@@ -361,7 +374,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
     const loadCustomerProfile = async () => {
       if (!autoRenewToggle && !customerProfileForm) return;
       try {
-        const res = await fetch('/api/customer/profile', {
+        const res = await fetch(apiUrl('/api/customer/profile'), {
           headers: { 'Authorization': `Bearer ${token}` }
         });
         const profile = await res.json();
@@ -431,7 +444,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
       };
 
       try {
-        const res = await fetch('/api/packages');
+        const res = await fetch(apiUrl('/api/packages'));
         const packages = await res.json();
         dashboardPackages.innerHTML = packages.map(pkg => `
           <div class="package-card">
@@ -453,7 +466,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
             button.disabled = true;
             button.textContent = 'Processing...';
             try {
-              const res = await fetch('/api/mpesa/stkpush', {
+              const res = await fetch(apiUrl('/api/mpesa/stkpush'), {
                 method: 'POST',
                 headers: {
                   'Content-Type': 'application/json',
@@ -496,7 +509,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
         if (!profileFullname || !profileEmail || !profilePhone) return;
 
         try {
-          const res = await fetch('/api/customer/profile', {
+          const res = await fetch(apiUrl('/api/customer/profile'), {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
@@ -535,7 +548,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
         }
 
         try {
-          const res = await fetch('/api/customer/change-password', {
+          const res = await fetch(apiUrl('/api/customer/change-password'), {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
@@ -561,7 +574,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
     if (autoRenewToggle) {
       autoRenewToggle.addEventListener('change', async () => {
         try {
-          const res = await fetch('/api/customer/auto-renew', {
+          const res = await fetch(apiUrl('/api/customer/auto-renew'), {
             method: 'PATCH',
             headers: {
               'Content-Type': 'application/json',
@@ -586,7 +599,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
     if (sendVerificationBtn) {
       sendVerificationBtn.addEventListener('click', async () => {
         try {
-          const res = await fetch('/api/email/send-verification', {
+          const res = await fetch(apiUrl('/api/email/send-verification'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -605,7 +618,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
     if (resendVerificationBtn) {
       resendVerificationBtn.addEventListener('click', async () => {
         try {
-          const res = await fetch('/api/email/resend', {
+          const res = await fetch(apiUrl('/api/email/resend'), {
             method: 'POST',
             headers: {
               'Content-Type': 'application/json',
@@ -642,7 +655,7 @@ if (verifyEmailStatus) {
     }
 
     try {
-      const res = await fetch(`/api/email/verify/${encodeURIComponent(token)}`);
+      const res = await fetch(apiUrl(`/api/email/verify/${encodeURIComponent(token)}`));
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Verification failed');
 

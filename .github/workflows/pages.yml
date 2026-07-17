@@ -1,0 +1,55 @@
+name: Deploy Frontend To GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Inject frontend runtime config
+        shell: bash
+        run: |
+          API_BASE_URL="${{ vars.PAGES_API_BASE_URL }}"
+          if [ -z "$API_BASE_URL" ]; then
+            API_BASE_URL="https://topspeednet-api.onrender.com"
+          fi
+          cat > "frontend html/config.js" <<EOF
+          window.__CONFIG__ = {
+            API_BASE_URL: '$API_BASE_URL'
+          };
+          EOF
+
+      - name: Add nojekyll marker
+        shell: bash
+        run: touch "frontend html/.nojekyll"
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend html
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

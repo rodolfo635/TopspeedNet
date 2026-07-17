@@ -13,9 +13,46 @@ const emailVerificationRoutes = require('./routes/emailVerification');
 
 const app = express();
 
+function getAllowedOrigins() {
+  const fromEnv = String(process.env.CORS_ORIGINS || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  if (fromEnv.length > 0) {
+    return fromEnv;
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    return ['https://rodolfo635.github.io', 'https://rodolfo635.github.io/TopspeedNet'];
+  }
+
+  return ['http://localhost:3000', 'http://127.0.0.1:3000'];
+}
+
+const allowedOrigins = getAllowedOrigins();
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (!origin) {
+      return callback(null, true);
+    }
+
+    const isAllowed = allowedOrigins.some((allowed) =>
+      origin === allowed || origin.startsWith(`${allowed}/`)
+    );
+
+    if (isAllowed) {
+      return callback(null, true);
+    }
+
+    return callback(new Error('CORS origin denied'));
+  }
+};
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-app.use(cors());
+app.use(cors(corsOptions));
 
 const staticDir = path.join(__dirname, '..', 'frontend html');
 
