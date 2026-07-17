@@ -328,6 +328,29 @@ th {
   font-weight: 600;
 }
 
+.rank-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rank-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  background: #faf8f1;
+}
+
+.rank-item strong {
+  font-family: 'Space Grotesk', sans-serif;
+}
+
 @media (max-width: 1100px) {
   .card-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
