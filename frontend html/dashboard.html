@@ -16,19 +16,68 @@
 </header>
 <main class="dashboard-main">
     <section class="dashboard-section">
+        <h2>My Profile</h2>
+        <div class="dashboard-card">
+            <form id="customerProfileForm" class="dashboard-form-grid">
+                <label>
+                    Full Name
+                    <input id="profileFullname" type="text" required />
+                </label>
+                <label>
+                    Email
+                    <input id="profileEmail" type="email" required />
+                </label>
+                <label>
+                    Phone
+                    <input id="profilePhone" type="tel" required />
+                </label>
+                <button type="submit">Save Profile</button>
+            </form>
+            <p id="profileStatus" class="dashboard-note">Loading profile...</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Change Password</h2>
+        <div class="dashboard-card">
+            <form id="changePasswordForm" class="dashboard-form-grid">
+                <label>
+                    Current Password
+                    <input id="currentPassword" type="password" required />
+                </label>
+                <label>
+                    New Password
+                    <input id="newPassword" type="password" minlength="8" required />
+                </label>
+                <label>
+                    Confirm New Password
+                    <input id="confirmPassword" type="password" minlength="8" required />
+                </label>
+                <button type="submit">Update Password</button>
+            </form>
+            <p id="passwordStatus" class="dashboard-note">Use at least 8 characters.</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
         <h2>Renewal Settings</h2>
         <div class="dashboard-card">
-            <label style="display:flex;align-items:center;gap:10px;font-weight:600;">
+            <label class="dashboard-toggle-label">
                 <input id="autoRenewToggle" type="checkbox" />
                 Enable automatic renewal before package expiry
             </label>
-            <p id="autoRenewStatus" style="margin-top:10px;color:#555;">Loading renewal settings...</p>
+            <p id="autoRenewStatus" class="dashboard-note">Loading renewal settings...</p>
         </div>
     </section>
 
     <section class="dashboard-section">
         <h2>Your Active Package</h2>
         <div id="activePackage" class="dashboard-card">Loading active package...</div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Payment History</h2>
+        <div id="paymentHistory" class="dashboard-card">Loading payment history...</div>
     </section>
 
     <section class="dashboard-section">

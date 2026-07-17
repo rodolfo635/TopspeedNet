@@ -149,6 +149,17 @@ const activePackageEl = document.getElementById('activePackage');
 const logoutBtn = document.getElementById('logoutBtn');
 const autoRenewToggle = document.getElementById('autoRenewToggle');
 const autoRenewStatus = document.getElementById('autoRenewStatus');
+const customerProfileForm = document.getElementById('customerProfileForm');
+const profileFullname = document.getElementById('profileFullname');
+const profileEmail = document.getElementById('profileEmail');
+const profilePhone = document.getElementById('profilePhone');
+const profileStatus = document.getElementById('profileStatus');
+const changePasswordForm = document.getElementById('changePasswordForm');
+const currentPasswordInput = document.getElementById('currentPassword');
+const newPasswordInput = document.getElementById('newPassword');
+const confirmPasswordInput = document.getElementById('confirmPassword');
+const passwordStatus = document.getElementById('passwordStatus');
+const paymentHistoryEl = document.getElementById('paymentHistory');
 
 if (dashboardHeader || dashboardPackages || activePackageEl) {
   const token = localStorage.getItem('token');
@@ -283,11 +294,20 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
           activePackageEl.innerHTML = '<p>No active package. Buy one above to get started.</p>';
           return;
         }
+
         const expires = new Date(active.expires_at);
+        const now = Date.now();
+        const msRemaining = Math.max(0, expires.getTime() - now);
+        const totalHours = Math.floor(msRemaining / (1000 * 60 * 60));
+        const days = Math.floor(totalHours / 24);
+        const hours = totalHours % 24;
+        const remainingLabel = days > 0 ? `${days} day(s) ${hours} hour(s)` : `${hours} hour(s)`;
+
         activePackageEl.innerHTML = `
           <h3>${active.package_name}</h3>
           <p><strong>KSh ${active.price}</strong></p>
           <p>Status: ${active.status || 'Active'}</p>
+          <p>Remaining: ${remainingLabel}</p>
           <p>Expires: ${expires.toLocaleString()}</p>
         `;
       } catch (err) {
@@ -296,8 +316,43 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
       }
     };
 
+    const loadPaymentHistory = async () => {
+      if (!paymentHistoryEl) return;
+
+      try {
+        const res = await fetch('/api/customer/payments?limit=10', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const payments = await res.json();
+        if (!res.ok) throw new Error(payments.error || 'Could not load payment history');
+
+        if (!Array.isArray(payments) || payments.length === 0) {
+          paymentHistoryEl.innerHTML = '<p>No payment history yet.</p>';
+          return;
+        }
+
+        paymentHistoryEl.innerHTML = `
+          <ul class="payment-history-list">
+            ${payments.map((payment) => {
+              const receipt = payment.receipt_number || payment.mpesa_receipt || 'Pending';
+              const dateLabel = new Date(payment.created_at).toLocaleString();
+              return `
+                <li class="payment-history-item">
+                  <strong>${payment.package_name || 'Package'} - KSh ${payment.amount}</strong>
+                  <div class="payment-history-meta">Status: ${payment.status} | Receipt: ${receipt}</div>
+                  <div class="payment-history-meta">Date: ${dateLabel}</div>
+                </li>
+              `;
+            }).join('')}
+          </ul>
+        `;
+      } catch (err) {
+        paymentHistoryEl.innerHTML = `<p>${err.message || 'Could not load payment history.'}</p>`;
+      }
+    };
+
     const loadCustomerProfile = async () => {
-      if (!autoRenewToggle) return;
+      if (!autoRenewToggle && !customerProfileForm) return;
       try {
         const res = await fetch('/api/customer/profile', {
           headers: { 'Authorization': `Bearer ${token}` }
@@ -305,14 +360,27 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
         const profile = await res.json();
         if (!res.ok) throw new Error(profile.error || 'Could not load profile');
 
-        autoRenewToggle.checked = !!Number(profile.auto_renew || 0);
+        if (autoRenewToggle) autoRenewToggle.checked = !!Number(profile.auto_renew || 0);
+        if (profileFullname) profileFullname.value = profile.fullname || '';
+        if (profileEmail) profileEmail.value = profile.email || '';
+        if (profilePhone) profilePhone.value = profile.phone || '';
+
+        localStorage.setItem('user', JSON.stringify({
+          ...(JSON.parse(localStorage.getItem('user') || '{}')),
+          fullname: profile.fullname,
+          email: profile.email
+        }));
+        if (dashboardHeader) dashboardHeader.textContent = `Hello, ${profile.fullname || user.fullname}`;
+
         if (autoRenewStatus) {
           autoRenewStatus.textContent = autoRenewToggle.checked
             ? 'Auto-renew is ON. You will get STK prompt before expiry.'
             : 'Auto-renew is OFF. You will renew manually.';
         }
+        if (profileStatus) profileStatus.textContent = 'Profile loaded.';
       } catch (err) {
         if (autoRenewStatus) autoRenewStatus.textContent = err.message;
+        if (profileStatus) profileStatus.textContent = err.message;
       }
     };
 
@@ -378,6 +446,7 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
                 pollPaymentStatus(data.checkoutRequestId);
               } else {
                 loadActivePackage();
+                loadPaymentHistory();
               }
             } catch (err) {
               alert(err.message || 'Could not initiate payment');
@@ -395,8 +464,77 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
     };
 
     loadActivePackage();
+    loadPaymentHistory();
     fetchPackages();
     loadCustomerProfile();
+
+    if (customerProfileForm) {
+      customerProfileForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!profileFullname || !profileEmail || !profilePhone) return;
+
+        try {
+          const res = await fetch('/api/customer/profile', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              fullname: profileFullname.value.trim(),
+              email: profileEmail.value.trim(),
+              phone: profilePhone.value.trim()
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not update profile');
+
+          if (profileStatus) profileStatus.textContent = data.message || 'Profile updated.';
+          await loadCustomerProfile();
+        } catch (err) {
+          if (profileStatus) profileStatus.textContent = err.message || 'Could not update profile';
+        }
+      });
+    }
+
+    if (changePasswordForm) {
+      changePasswordForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!currentPasswordInput || !newPasswordInput || !confirmPasswordInput) return;
+
+        if (newPasswordInput.value.length < 8) {
+          if (passwordStatus) passwordStatus.textContent = 'New password must be at least 8 characters.';
+          return;
+        }
+
+        if (newPasswordInput.value !== confirmPasswordInput.value) {
+          if (passwordStatus) passwordStatus.textContent = 'New password and confirmation do not match.';
+          return;
+        }
+
+        try {
+          const res = await fetch('/api/customer/change-password', {
+            method: 'PATCH',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            },
+            body: JSON.stringify({
+              currentPassword: currentPasswordInput.value,
+              newPassword: newPasswordInput.value,
+              confirmPassword: confirmPasswordInput.value
+            })
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not change password');
+
+          changePasswordForm.reset();
+          if (passwordStatus) passwordStatus.textContent = data.message || 'Password updated.';
+        } catch (err) {
+          if (passwordStatus) passwordStatus.textContent = err.message || 'Could not change password';
+        }
+      });
+    }
 
     if (autoRenewToggle) {
       autoRenewToggle.addEventListener('change', async () => {
