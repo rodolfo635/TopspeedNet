@@ -54,6 +54,7 @@ describe('M-Pesa API', () => {
     });
 
     db.execute
+      .mockResolvedValueOnce([[{ email_verified: 1 }]])
       .mockResolvedValueOnce([[{ id: 12, package_name: 'Starter', price: 500, duration: '1 day', duration_hours: 24 }]])
       .mockResolvedValueOnce([{ affectedRows: 1 }]);
 

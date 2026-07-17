@@ -3,6 +3,7 @@ const router = express.Router();
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcrypt');
 const pool = require('../config/db');
+const { requireVerifiedEmail } = require('../middleware/requireVerifiedEmail');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'secret123';
 
@@ -61,7 +62,7 @@ router.get('/customer/active-package', authenticate, async (req, res) => {
 router.get('/customer/profile', authenticate, async (req, res) => {
   try {
     const [rows] = await pool.execute(
-      'SELECT id, fullname, email, phone, auto_renew, status, created_at FROM customers WHERE id = ? LIMIT 1',
+      'SELECT id, fullname, email, phone, auto_renew, status, email_verified, email_verified_at, created_at FROM customers WHERE id = ? LIMIT 1',
       [req.user.id]
     );
     if (!rows || rows.length === 0) {
@@ -107,7 +108,7 @@ router.patch('/customer/profile', authenticate, async (req, res) => {
     );
 
     const [rows] = await pool.execute(
-      'SELECT id, fullname, email, phone, auto_renew, status, created_at FROM customers WHERE id = ? LIMIT 1',
+      'SELECT id, fullname, email, phone, auto_renew, status, email_verified, email_verified_at, created_at FROM customers WHERE id = ? LIMIT 1',
       [req.user.id]
     );
 
@@ -201,7 +202,7 @@ router.get('/customer/payments', authenticate, async (req, res) => {
   }
 });
 
-router.post('/customer/buy-package', authenticate, async (req, res) => {
+router.post('/customer/buy-package', authenticate, requireVerifiedEmail, async (req, res) => {
   const { packageId } = req.body || {};
   if (!packageId) return res.status(400).json({ error: 'Package id required' });
 

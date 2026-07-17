@@ -19,6 +19,8 @@ async function init() {
     phone VARCHAR(20) NOT NULL,
     password VARCHAR(255) NOT NULL,
     status ENUM('active','suspended') DEFAULT 'active',
+    email_verified TINYINT(1) DEFAULT 0,
+    email_verified_at DATETIME NULL,
     auto_renew TINYINT(1) DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
   );
@@ -86,6 +88,18 @@ async function init() {
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_password_reset_token_hash (token_hash),
     INDEX idx_password_reset_customer_id (customer_id),
+    FOREIGN KEY (customer_id) REFERENCES customers(id)
+  );
+
+  CREATE TABLE IF NOT EXISTS email_verification_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id INT NOT NULL,
+    token_hash VARCHAR(255) NOT NULL,
+    expires_at DATETIME NOT NULL,
+    used TINYINT(1) DEFAULT 0,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_email_verification_token_hash (token_hash),
+    INDEX idx_email_verification_customer_id (customer_id),
     FOREIGN KEY (customer_id) REFERENCES customers(id)
   );
   `;
@@ -164,6 +178,16 @@ async function init() {
     const [customerAutoRenewColumns] = await connection.query("SHOW COLUMNS FROM customers LIKE 'auto_renew'");
     if (!customerAutoRenewColumns || customerAutoRenewColumns.length === 0) {
       await connection.query("ALTER TABLE customers ADD COLUMN auto_renew TINYINT(1) DEFAULT 0");
+    }
+
+    const [customerEmailVerifiedColumns] = await connection.query("SHOW COLUMNS FROM customers LIKE 'email_verified'");
+    if (!customerEmailVerifiedColumns || customerEmailVerifiedColumns.length === 0) {
+      await connection.query('ALTER TABLE customers ADD COLUMN email_verified TINYINT(1) DEFAULT 0');
+    }
+
+    const [customerEmailVerifiedAtColumns] = await connection.query("SHOW COLUMNS FROM customers LIKE 'email_verified_at'");
+    if (!customerEmailVerifiedAtColumns || customerEmailVerifiedAtColumns.length === 0) {
+      await connection.query('ALTER TABLE customers ADD COLUMN email_verified_at DATETIME NULL');
     }
 
     const [customerPackageNotifyColumns] = await connection.query("SHOW COLUMNS FROM customer_packages LIKE 'notified_expiry'");

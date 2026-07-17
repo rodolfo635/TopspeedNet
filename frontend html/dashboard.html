@@ -15,6 +15,16 @@
     <button id="logoutBtn">Logout</button>
 </header>
 <main class="dashboard-main">
+    <section id="emailVerificationBanner" class="dashboard-section dashboard-alert-section" hidden>
+        <div class="dashboard-card dashboard-alert-card">
+            <p id="emailVerificationText" class="dashboard-alert-text"></p>
+            <div class="dashboard-alert-actions">
+                <button id="sendVerificationBtn" type="button">Verify Email</button>
+                <button id="resendVerificationBtn" type="button">Resend Verification</button>
+            </div>
+        </div>
+    </section>
+
     <section class="dashboard-section">
         <h2>My Profile</h2>
         <div class="dashboard-card">

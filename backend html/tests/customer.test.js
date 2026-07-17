@@ -93,4 +93,16 @@ describe('Customer API', () => {
     expect(res.status).toBe(200);
     expect(res.body.package_name).toBe('Monthly Plan');
   });
+
+  test('blocks package purchase for unverified email', async () => {
+    db.execute.mockResolvedValueOnce([[{ email_verified: 0 }]]);
+
+    const res = await request(app)
+      .post('/api/customer/buy-package')
+      .set(authHeader())
+      .send({ packageId: 4 });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error).toBe('Email verification required');
+  });
 });

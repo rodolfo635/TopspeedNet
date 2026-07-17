@@ -526,6 +526,33 @@ nav a:hover{
     color:#555;
 }
 
+.dashboard-alert-card{
+    border:1px solid #f0d87a;
+    background:#fffef2;
+}
+
+.dashboard-alert-text{
+    font-weight:700;
+    color:#6b5300;
+}
+
+.dashboard-alert-actions{
+    margin-top:12px;
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+}
+
+.dashboard-alert-actions button{
+    background:#111;
+    color:#FFD700;
+    border:none;
+    border-radius:8px;
+    padding:10px 14px;
+    font-weight:700;
+    cursor:pointer;
+}
+
 .dashboard-toggle-label{
     display:flex;
     align-items:center;

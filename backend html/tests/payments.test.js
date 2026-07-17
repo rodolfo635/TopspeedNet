@@ -31,6 +31,7 @@ describe('Payments API', () => {
     });
 
     db.execute
+      .mockResolvedValueOnce([[{ email_verified: 1 }]])
       .mockResolvedValueOnce([[{
         id: 2,
         package_name: 'Daily Plan',

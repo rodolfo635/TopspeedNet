@@ -9,6 +9,7 @@ const paymentRoutes = require('./routes/payments');
 const mpesaRoutes = require('./routes/mpesa');
 const adminRoutes = require('./routes/admin');
 const passwordRoutes = require('./routes/password');
+const emailVerificationRoutes = require('./routes/emailVerification');
 
 const app = express();
 
@@ -37,6 +38,7 @@ if (process.env.NODE_ENV !== 'test') {
   console.log('mpesaRoutes stack len', mpesaRoutes.stack?.length);
   console.log('adminRoutes stack len', adminRoutes.stack?.length);
   console.log('passwordRoutes stack len', passwordRoutes.stack?.length);
+  console.log('emailVerificationRoutes stack len', emailVerificationRoutes.stack?.length);
 }
 
 app.use('/api', authRoutes);
@@ -45,6 +47,7 @@ app.use('/api', paymentRoutes);
 app.use('/api', mpesaRoutes);
 app.use('/api', adminRoutes);
 app.use('/api', passwordRoutes);
+app.use('/api', emailVerificationRoutes);
 
 app.post('/api/testpost', (req, res) => {
   res.json({ ok: true, received: req.body });

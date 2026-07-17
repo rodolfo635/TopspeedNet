@@ -107,7 +107,7 @@ if (registerForm) {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Registration failed');
-      alert('Registration successful — please login');
+      alert(data.message || 'Registration successful. Please verify your email before using all features.');
       window.location.href = 'login.html';
     } catch (err) {
       alert(err.message || 'Could not register');
@@ -160,6 +160,13 @@ const newPasswordInput = document.getElementById('newPassword');
 const confirmPasswordInput = document.getElementById('confirmPassword');
 const passwordStatus = document.getElementById('passwordStatus');
 const paymentHistoryEl = document.getElementById('paymentHistory');
+const emailVerificationBanner = document.getElementById('emailVerificationBanner');
+const emailVerificationText = document.getElementById('emailVerificationText');
+const sendVerificationBtn = document.getElementById('sendVerificationBtn');
+const resendVerificationBtn = document.getElementById('resendVerificationBtn');
+const verifyEmailStatus = document.getElementById('verifyEmailStatus');
+const goToLoginBtn = document.getElementById('goToLoginBtn');
+const goToDashboardBtn = document.getElementById('goToDashboardBtn');
 
 if (dashboardHeader || dashboardPackages || activePackageEl) {
   const token = localStorage.getItem('token');
@@ -368,9 +375,24 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
         localStorage.setItem('user', JSON.stringify({
           ...(JSON.parse(localStorage.getItem('user') || '{}')),
           fullname: profile.fullname,
-          email: profile.email
+          email: profile.email,
+          email_verified: !!Number(profile.email_verified || 0)
         }));
         if (dashboardHeader) dashboardHeader.textContent = `Hello, ${profile.fullname || user.fullname}`;
+
+        if (emailVerificationBanner && emailVerificationText) {
+          const verified = !!Number(profile.email_verified || 0);
+          emailVerificationBanner.hidden = false;
+          if (verified) {
+            emailVerificationText.textContent = 'Email Verified';
+            if (sendVerificationBtn) sendVerificationBtn.hidden = true;
+            if (resendVerificationBtn) resendVerificationBtn.hidden = true;
+          } else {
+            emailVerificationText.textContent = 'Your email is not verified.';
+            if (sendVerificationBtn) sendVerificationBtn.hidden = false;
+            if (resendVerificationBtn) resendVerificationBtn.hidden = false;
+          }
+        }
 
         if (autoRenewStatus) {
           autoRenewStatus.textContent = autoRenewToggle.checked
@@ -560,6 +582,44 @@ if (dashboardHeader || dashboardPackages || activePackageEl) {
         }
       });
     }
+
+    if (sendVerificationBtn) {
+      sendVerificationBtn.addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/email/send-verification', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not send verification email');
+          if (emailVerificationText) emailVerificationText.textContent = data.message || 'Verification email sent.';
+        } catch (err) {
+          if (emailVerificationText) emailVerificationText.textContent = err.message || 'Could not send verification email';
+        }
+      });
+    }
+
+    if (resendVerificationBtn) {
+      resendVerificationBtn.addEventListener('click', async () => {
+        try {
+          const res = await fetch('/api/email/resend', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${token}`
+            }
+          });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error || 'Could not resend verification email');
+          if (emailVerificationText) emailVerificationText.textContent = data.message || 'Verification email resent.';
+        } catch (err) {
+          if (emailVerificationText) emailVerificationText.textContent = err.message || 'Could not resend verification email';
+        }
+      });
+    }
   }
 }
 
@@ -568,6 +628,44 @@ if (logoutBtn) {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     window.location.href = 'login.html';
+  });
+}
+
+if (verifyEmailStatus) {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('token');
+
+  const runVerification = async () => {
+    if (!token) {
+      verifyEmailStatus.textContent = 'Missing verification token. Open the link from your email.';
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/email/verify/${encodeURIComponent(token)}`);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Verification failed');
+
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+      localStorage.setItem('user', JSON.stringify({ ...user, email_verified: true }));
+      verifyEmailStatus.textContent = data.message || 'Email verified successfully.';
+    } catch (err) {
+      verifyEmailStatus.textContent = err.message || 'Could not verify email.';
+    }
+  };
+
+  runVerification();
+}
+
+if (goToLoginBtn) {
+  goToLoginBtn.addEventListener('click', () => {
+    window.location.href = 'login.html';
+  });
+}
+
+if (goToDashboardBtn) {
+  goToDashboardBtn.addEventListener('click', () => {
+    window.location.href = 'dashboard.html';
   });
 }
 
