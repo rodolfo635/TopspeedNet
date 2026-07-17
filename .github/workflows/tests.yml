@@ -20,7 +20,7 @@ jobs:
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: npm
           cache-dependency-path: backend html/package-lock.json
 
@@ -30,7 +30,7 @@ jobs:
       - name: Detect test files
         id: detect
         run: |
-          if find . -type f \( -name "*.test.js" -o -name "*.spec.js" \) | grep -q .; then
+          if [ -d tests ] && find tests -type f \( -name "*.test.js" -o -name "*.spec.js" \) | grep -q .; then
             echo "has_tests=true" >> "$GITHUB_OUTPUT"
           else
             echo "has_tests=false" >> "$GITHUB_OUTPUT"
