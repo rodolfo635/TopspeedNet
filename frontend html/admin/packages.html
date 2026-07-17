@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopSpeed Net Admin - Packages</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">TopSpeed Net
+        <small>Admin Console</small>
+      </div>
+      <nav>
+        <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+        <a href="packages.html" data-nav="packages">Packages</a>
+        <a href="customers.html" data-nav="customers">Customers</a>
+        <a href="payments.html" data-nav="payments">Payments</a>
+        <a href="reports.html" data-nav="reports">Reports</a>
+        <a href="settings.html" data-nav="settings">Settings</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Package Management</h1>
+          <p>Add, edit, price, and feature packages from one view.</p>
+        </div>
+      </header>
+
+      <section class="grid-2">
+        <article class="panel">
+          <div class="panel-head"><h2>Add Package</h2></div>
+          <div class="panel-body">
+            <form id="createPackageForm" class="form-grid">
+              <input id="packageName" type="text" placeholder="Package name" required />
+              <input id="packagePrice" type="number" min="1" placeholder="Price" required />
+              <input id="packageDuration" type="text" placeholder="Duration label" required />
+              <input id="packageDurationHours" type="number" min="1" placeholder="Duration hours" required />
+              <textarea id="packageDescription" class="full" placeholder="Description"></textarea>
+              <label class="full"><input id="packageFeatured" type="checkbox" /> Mark as featured package</label>
+              <button class="primary full" type="submit">Add Package</button>
+            </form>
+          </div>
+        </article>
+
+        <article class="panel">
+          <div class="panel-head"><h2>Edit Package</h2></div>
+          <div class="panel-body">
+            <form id="editPackageForm" class="form-grid">
+              <input id="editId" type="hidden" />
+              <input id="editName" type="text" placeholder="Package name" required />
+              <input id="editPrice" type="number" min="1" placeholder="Price" required />
+              <input id="editDuration" type="text" placeholder="Duration label" required />
+              <input id="editHours" type="number" min="1" placeholder="Duration hours" required />
+              <textarea id="editDescription" class="full" placeholder="Description"></textarea>
+              <label class="full"><input id="editFeatured" type="checkbox" /> Featured package</label>
+              <button class="primary full" type="submit">Update Package</button>
+            </form>
+          </div>
+        </article>
+      </section>
+
+      <section class="panel" style="margin-top: 16px;">
+        <div class="panel-head"><h2>All Packages</h2></div>
+        <div class="panel-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Price</th>
+                <th>Duration</th>
+                <th>Hours</th>
+                <th>Featured</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="packagesBody"></tbody>
+          </table>
+          <div id="packagesMsg" class="message"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="packages.js"></script>
+</body>
+</html>

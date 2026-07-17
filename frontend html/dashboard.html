@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="dashboard-header">
+    <div>
+        <h1>Welcome to TopSpeed Net</h1>
+        <p id="welcomeMessage">Hello, customer!</p>
+    </div>
+    <button id="logoutBtn">Logout</button>
+</header>
+<main class="dashboard-main">
+    <section class="dashboard-section">
+        <h2>Renewal Settings</h2>
+        <div class="dashboard-card">
+            <label style="display:flex;align-items:center;gap:10px;font-weight:600;">
+                <input id="autoRenewToggle" type="checkbox" />
+                Enable automatic renewal before package expiry
+            </label>
+            <p id="autoRenewStatus" style="margin-top:10px;color:#555;">Loading renewal settings...</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Your Active Package</h2>
+        <div id="activePackage" class="dashboard-card">Loading active package...</div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Available Internet Packages</h2>
+        <div id="dashboardPackages" class="package-container"></div>
+    </section>
+</main>
+<script src="script.js"></script>
+</body>
+</html>

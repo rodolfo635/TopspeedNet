@@ -1,0 +1,42 @@
+const path = require("path");
+const express = require("express");
+const fs = require("fs");
+
+const app = express();
+const staticDir = path.join(__dirname, "..", "frontend html");
+
+console.log("staticDir", staticDir);
+console.log("files", fs.readdirSync(staticDir));
+
+app.use(express.static(staticDir));
+
+app.use((req, res, next) => {
+  console.log(req.method, req.path);
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  next();
+});
+
+app.get("/debug-static", (req, res) => {
+  res.json({ staticDir, files: fs.readdirSync(staticDir) });
+});
+
+app.get("/api/hello", (req, res) => {
+  res.json({ message: "Hello from backend" });
+});
+
+app.get("/api/products", (req, res) => {
+  res.json([
+    { id: 1, name: "Product A", price: 120, image: "https://via.placeholder.com/200?text=Product+A" },
+    { id: 2, name: "Product B", price: 250, image: "https://via.placeholder.com/200?text=Product+B" },
+    { id: 3, name: "Product C", price: 75, image: "https://via.placeholder.com/200?text=Product+C" }
+  ]);
+});
+
+app.get("/", (req, res) => {
+  res.sendFile(path.join(staticDir, "index.html"));
+});
+
+app.listen(3000, () => {
+  console.log("Server is running on http://localhost:3000");
+});
+

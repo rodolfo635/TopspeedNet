@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopSpeed Net Admin - Settings</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">TopSpeed Net
+        <small>Admin Console</small>
+      </div>
+      <nav>
+        <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+        <a href="packages.html" data-nav="packages">Packages</a>
+        <a href="customers.html" data-nav="customers">Customers</a>
+        <a href="payments.html" data-nav="payments">Payments</a>
+        <a href="reports.html" data-nav="reports">Reports</a>
+        <a href="settings.html" data-nav="settings">Settings</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Settings</h1>
+          <p>Reserved for admin profile, M-Pesa credentials, and platform settings.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Coming Next</h2></div>
+        <div class="panel-body">
+          <p>Connect secure credentials management and additional operator controls here.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="common.js"></script>
+  <script>
+    requireAdminAuth();
+    mountSidebar('settings');
+  </script>
+</body>
+</html>

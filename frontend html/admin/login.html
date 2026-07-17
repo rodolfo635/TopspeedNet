@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopSpeed Net Admin - Login</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1>TopSpeed Net Admin</h1>
+      <p>Sign in to manage packages, customers, payments, and reports.</p>
+      <form id="adminLoginForm" class="auth-form">
+        <input id="adminUsername" type="text" placeholder="Username" required />
+        <input id="adminPassword" type="password" placeholder="Password" required />
+        <button class="primary" type="submit">Login</button>
+      </form>
+      <div id="loginMsg" class="message"></div>
+    </div>
+  </div>
+  <script>
+    document.getElementById('adminLoginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('adminUsername').value.trim();
+      const password = document.getElementById('adminPassword').value;
+      try {
+        const res = await fetch('/api/admin/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+        localStorage.setItem('adminToken', data.token);
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        document.getElementById('loginMsg').textContent = err.message;
+      }
+    });
+  </script>
+</body>
+</html>
