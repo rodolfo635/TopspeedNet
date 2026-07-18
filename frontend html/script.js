@@ -1,103 +1,259 @@
-const statusEl = document.getElementById("status");
-const productsEl = document.getElementById("products");
-const headerShopNow = document.getElementById("header-shop-now");
-const heroShopNow = document.getElementById("hero-shop-now");
-const menuToggle = document.getElementById('menu-toggle');
-const siteNav = document.getElementById('site-nav');
+// Wait for DOM to be ready before setting up listeners
+function initializeApp() {
+  // Menu Toggle
+  const menuToggle = document.getElementById('menu-toggle');
+  const siteNav = document.getElementById('site-nav');
 
-const API_BASE_URL =
-  window.__CONFIG__?.API_BASE_URL ||
-  (window.location.hostname.includes('github.io')
-    ? 'https://topspeednet-api.onrender.com'
-    : 'http://localhost:3000');
+  if (menuToggle && siteNav) {
+    menuToggle.addEventListener('click', () => {
+      const isOpen = siteNav.classList.toggle('open');
+      menuToggle.setAttribute('aria-expanded', String(isOpen));
+    });
 
-const API_BASE = String(API_BASE_URL).replace(/\/$/, '');
+    siteNav.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => {
+        if (window.innerWidth <= 1024) {
+          siteNav.classList.remove('open');
+          menuToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    });
+  }
 
-function apiUrl(path) {
-  const normalized = path.startsWith('/') ? path : `/${path}`;
-  return `${API_BASE}${normalized}`;
-}
+  // API Configuration
+  const statusEl = document.getElementById("status");
+  const productsEl = document.getElementById("products");
 
-if (menuToggle && siteNav) {
-  menuToggle.addEventListener('click', () => {
-    const isOpen = siteNav.classList.toggle('open');
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
+  const API_BASE_URL =
+    window.__CONFIG__?.API_BASE_URL ||
+    (window.location.hostname.includes('github.io')
+      ? 'https://topspeednet-api.onrender.com'
+      : 'http://localhost:3000');
+
+  const API_BASE = String(API_BASE_URL).replace(/\/$/, '');
+
+  function apiUrl(path) {
+    const normalized = path.startsWith('/') ? path : `/${path}`;
+    return `${API_BASE}${normalized}`;
+  }
+
+  // Smooth Scroll to Products
+  const scrollToProducts = () => {
+    const products = document.getElementById("products") || document.getElementById("packages");
+    if (products) products.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const connectButtons = document.querySelectorAll('.connect-btn, .hero button');
+  connectButtons.forEach((btn) => {
+    if (btn.textContent.includes('Connected')) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        scrollToProducts();
+      });
+    }
   });
 
-  siteNav.querySelectorAll('a').forEach((link) => {
-    link.addEventListener('click', () => {
-      if (window.innerWidth <= 768) {
-        siteNav.classList.remove('open');
-        menuToggle.setAttribute('aria-expanded', 'false');
+  // Animated Counter
+  function animateCounter(element) {
+    const target = parseInt(element.getAttribute('data-count'));
+    const duration = 2000;
+    const increment = target / (duration / 50);
+    let current = 0;
+
+    const updateCounter = () => {
+      current += increment;
+      if (current < target) {
+        element.textContent = Math.floor(current).toLocaleString();
+        requestAnimationFrame(updateCounter);
+      } else {
+        element.textContent = target.toLocaleString();
+      }
+    };
+
+    updateCounter();
+  }
+
+  // Intersection Observer for counters
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting && !entry.target.dataset.animated) {
+        entry.target.dataset.animated = 'true';
+        animateCounter(entry.target);
       }
     });
+  }, { threshold: 0.5 });
+
+  document.querySelectorAll('.stat-number').forEach(el => {
+    counterObserver.observe(el);
   });
-}
 
-const scrollToProducts = () => {
-  const products = document.getElementById("products") || document.getElementById("packages");
-  if (products) products.scrollIntoView({ behavior: "smooth" });
-};
-
-if (headerShopNow) headerShopNow.addEventListener("click", scrollToProducts);
-if (heroShopNow) heroShopNow.addEventListener("click", scrollToProducts);
-
-const connectButtons = document.querySelectorAll('.connect-btn, .hero button');
-connectButtons.forEach((btn) => {
-  btn.addEventListener('click', (e) => {
-    e.preventDefault();
-    scrollToProducts();
-  });
-});
-
-const landingPackageButtons = document.querySelectorAll('.package-container .package-card button');
-if (landingPackageButtons.length > 0) {
-  landingPackageButtons.forEach((button) => {
-    button.addEventListener('click', (e) => {
+  // FAQ Accordion with event delegation
+  const faqContainer = document.querySelector('.faq-container');
+  if (faqContainer) {
+    faqContainer.addEventListener('click', function(e) {
+      const faqQuestion = e.target.closest('.faq-question');
+      if (!faqQuestion) return;
+      
       e.preventDefault();
+      e.stopPropagation();
+      
+      const faqItem = faqQuestion.closest('.faq-item');
+      if (!faqItem) return;
 
-      const card = button.closest('.package-card');
-      const packageName = card ? (card.querySelector('h3')?.textContent || '').trim() : '';
-      const packagePrice = card ? (card.querySelector('h1')?.textContent || '').trim() : '';
+      // Close all other items
+      document.querySelectorAll('.faq-item.active').forEach(item => {
+        if (item !== faqItem) {
+          item.classList.remove('active');
+        }
+      });
 
-      localStorage.setItem('selectedPackageName', packageName);
-      localStorage.setItem('selectedPackagePrice', packagePrice);
-
-      const token = localStorage.getItem('token');
-      window.location.href = token ? 'dashboard.html' : 'login.html';
+      // Toggle current item
+      faqItem.classList.toggle('active');
     });
-  });
+  }
+
+  // Scroll Animation for Services
+  const cards = document.querySelectorAll('.service-card, .testimonial-card, .package-card');
+  
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.animation = 'fadeInUp 0.8s ease-out';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  cards.forEach(card => observer.observe(card));
+
+  // Package Selection
+  const landingPackageButtons = document.querySelectorAll('.package-container .package-card button');
+  if (landingPackageButtons.length > 0) {
+    landingPackageButtons.forEach((button) => {
+      button.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        const card = button.closest('.package-card');
+        const packageName = card ? (card.querySelector('h3')?.textContent || '').trim() : '';
+        const packagePrice = card ? (card.querySelector('h1')?.textContent || '').trim() : '';
+
+        localStorage.setItem('selectedPackageName', packageName);
+        localStorage.setItem('selectedPackagePrice', packagePrice);
+
+        const token = localStorage.getItem('token');
+        window.location.href = token ? 'dashboard.html' : 'login.html';
+      });
+    });
+  }
+
+  // Load Products from API
+  if (statusEl && productsEl) {
+    statusEl.hidden = false;
+    statusEl.innerText = "Loading products...";
+
+    fetch(apiUrl('/api/products'))
+      .then(response => response.json())
+      .then(products => {
+        statusEl.hidden = true;
+
+        if (!products || products.length === 0) {
+          statusEl.hidden = false;
+          statusEl.innerText = "No products found.";
+          return;
+        }
+
+        productsEl.innerHTML = products
+          .map(product => `
+            <div class="card">
+              <img src="${product.image}" alt="${product.name}" loading="lazy" />
+              <h2>${product.name}</h2>
+              <h3>KSh ${product.price}</h3>
+              <button class="btn btn-primary">Buy Now</button>
+            </div>
+          `)
+          .join("");
+          
+        // Add click handlers to product buttons
+        document.querySelectorAll('#products .card button').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            const card = btn.closest('.card');
+            const packageName = card ? (card.querySelector('h2')?.textContent || '').trim() : '';
+            const packagePrice = card ? (card.querySelector('h3')?.textContent || '').trim() : '';
+
+            localStorage.setItem('selectedPackageName', packageName);
+            localStorage.setItem('selectedPackagePrice', packagePrice);
+
+            const token = localStorage.getItem('token');
+            window.location.href = token ? 'dashboard.html' : 'login.html';
+          });
+        });
+      })
+      .catch(error => {
+        statusEl.hidden = false;
+        statusEl.innerText = "Could not load products.";
+        console.error('Error loading products:', error);
+      });
+  }
+
+  // Contact Form Submission
+  const contactForm = document.querySelector('.contact-form');
+  if (contactForm) {
+    contactForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      const formData = new FormData(contactForm);
+      const data = {
+        name: formData.get('name') || '',
+        email: formData.get('email') || '',
+        phone: formData.get('phone') || '',
+        message: formData.get('message') || ''
+      };
+
+      try {
+        const response = await fetch(apiUrl('/api/contact'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(data)
+        });
+
+        if (response.ok) {
+          alert('Thank you for your message! We will get back to you soon.');
+          contactForm.reset();
+        } else {
+          alert('Error sending message. Please try again.');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        alert('Error sending message. Please try again.');
+      }
+    });
+  }
+
+  // Lazy load images
+  if ('IntersectionObserver' in window) {
+    const imageObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          const img = entry.target;
+          if (img.dataset.src) {
+            img.src = img.dataset.src;
+            img.removeAttribute('data-src');
+          }
+          imageObserver.unobserve(img);
+        }
+      });
+    });
+
+    document.querySelectorAll('img[data-src]').forEach(img => imageObserver.observe(img));
+  }
 }
 
-if (statusEl && productsEl) {
-  statusEl.hidden = false;
-  statusEl.innerText = "Loading products...";
-
-  fetch(apiUrl('/api/products'))
-    .then(response => response.json())
-    .then(products => {
-      statusEl.hidden = true;
-
-      if (!products || products.length === 0) {
-        statusEl.hidden = false;
-        statusEl.innerText = "No products found.";
-        return;
-      }
-
-      productsEl.innerHTML = products
-        .map(product => `
-          <div class="card">
-            <img src="${product.image}" alt="${product.name}" />
-            <h2>${product.name}</h2>
-            <h3>KSh ${product.price}</h3>
-            <button>Buy Now</button>
-          </div>
-        `)
-        .join("");
-    })
-    .catch(error => {
-      statusEl.hidden = false;
-      statusEl.innerText = "Could not load products.";
+// Initialize when DOM is ready
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', initializeApp);
+} else {
+  initializeApp();
+}
       console.error(error);
     });
 }
