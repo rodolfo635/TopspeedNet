@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopSpeed Net Admin - Payments</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">TopSpeed Net
+        <small>Admin Console</small>
+      </div>
+      <nav>
+        <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+        <a href="packages.html" data-nav="packages">Packages</a>
+        <a href="customers.html" data-nav="customers">Customers</a>
+        <a href="payments.html" data-nav="payments">Payments</a>
+        <a href="reports.html" data-nav="reports">Reports</a>
+        <a href="settings.html" data-nav="settings">Settings</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Payment Management</h1>
+          <p>Track transaction history, statuses, and M-Pesa receipt references.</p>
+        </div>
+      </header>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Transactions</h2>
+          <form id="paymentsFilterForm" class="controls">
+            <select id="statusFilter">
+              <option value="">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="completed">Completed</option>
+              <option value="failed">Failed</option>
+            </select>
+            <input id="customerFilter" type="number" min="1" placeholder="Customer ID" />
+            <button class="primary" type="submit">Apply</button>
+          </form>
+        </div>
+        <div class="panel-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Customer</th>
+                <th>Package</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>Phone</th>
+                <th>M-Pesa Receipt</th>
+                <th>Created</th>
+              </tr>
+            </thead>
+            <tbody id="paymentsBody"></tbody>
+          </table>
+          <div id="paymentsMsg" class="message"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="common.js"></script>
+  <script src="payments.js"></script>
+</body>
+</html>

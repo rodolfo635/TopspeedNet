@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopSpeed Net Admin - Dashboard</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">TopSpeed Net
+        <small>Admin Console</small>
+      </div>
+      <nav>
+        <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+        <a href="packages.html" data-nav="packages">Packages</a>
+        <a href="customers.html" data-nav="customers">Customers</a>
+        <a href="payments.html" data-nav="payments">Payments</a>
+        <a href="reports.html" data-nav="reports">Reports</a>
+        <a href="settings.html" data-nav="settings">Settings</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Dashboard</h1>
+          <p>Monitor growth, customer activity, and payment flow in one place.</p>
+        </div>
+      </header>
+
+      <section class="card-grid">
+        <article class="stat-card">
+          <div class="label">Total Customers</div>
+          <div id="totalCustomers" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Active Packages</div>
+          <div id="activePackages" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Today's Sales</div>
+          <div id="todaySales" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Monthly Revenue</div>
+          <div id="monthlyRevenue" class="value">-</div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Recent Payments</h2>
+        </div>
+        <div class="panel-body table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Package</th>
+                <th>Amount</th>
+                <th>Status</th>
+                <th>M-Pesa Receipt</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="recentPaymentsBody"></tbody>
+          </table>
+          <div id="dashboardMsg" class="message"></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Performance Snapshot</h2>
+        </div>
+        <div class="panel-body grid-2">
+          <div>
+            <h3>Revenue Trend (7 days)</h3>
+            <div id="revenueTrendChart" class="mini-chart"></div>
+
+            <h3>Customer Growth (7 days)</h3>
+            <div id="customerGrowthChart" class="mini-chart"></div>
+          </div>
+
+          <div>
+            <h3>Top Packages</h3>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Package</th>
+                    <th>Purchases</th>
+                    <th>Revenue</th>
+                  </tr>
+                </thead>
+                <tbody id="topPackagesBody"></tbody>
+              </table>
+            </div>
+
+            <h3>Payment Status Mix</h3>
+            <ul id="paymentMixList" class="rank-list"></ul>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="common.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

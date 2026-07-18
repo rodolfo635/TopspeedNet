@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Customer Dashboard</title>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<header class="dashboard-header">
+    <div>
+        <h1>Welcome to TopSpeed Net</h1>
+        <p id="welcomeMessage">Hello, customer!</p>
+    </div>
+    <button id="logoutBtn">Logout</button>
+</header>
+<main class="dashboard-main">
+    <section id="emailVerificationBanner" class="dashboard-section dashboard-alert-section" hidden>
+        <div class="dashboard-card dashboard-alert-card">
+            <p id="emailVerificationText" class="dashboard-alert-text"></p>
+            <div class="dashboard-alert-actions">
+                <button id="sendVerificationBtn" type="button">Verify Email</button>
+                <button id="resendVerificationBtn" type="button">Resend Verification</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>My Profile</h2>
+        <div class="dashboard-card">
+            <form id="customerProfileForm" class="dashboard-form-grid">
+                <label>
+                    Full Name
+                    <input id="profileFullname" type="text" required />
+                </label>
+                <label>
+                    Email
+                    <input id="profileEmail" type="email" required />
+                </label>
+                <label>
+                    Phone
+                    <input id="profilePhone" type="tel" required />
+                </label>
+                <button type="submit">Save Profile</button>
+            </form>
+            <p id="profileStatus" class="dashboard-note">Loading profile...</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Change Password</h2>
+        <div class="dashboard-card">
+            <form id="changePasswordForm" class="dashboard-form-grid">
+                <label>
+                    Current Password
+                    <input id="currentPassword" type="password" required />
+                </label>
+                <label>
+                    New Password
+                    <input id="newPassword" type="password" minlength="8" required />
+                </label>
+                <label>
+                    Confirm New Password
+                    <input id="confirmPassword" type="password" minlength="8" required />
+                </label>
+                <button type="submit">Update Password</button>
+            </form>
+            <p id="passwordStatus" class="dashboard-note">Use at least 8 characters.</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Renewal Settings</h2>
+        <div class="dashboard-card">
+            <label class="dashboard-toggle-label">
+                <input id="autoRenewToggle" type="checkbox" />
+                Enable automatic renewal before package expiry
+            </label>
+            <p id="autoRenewStatus" class="dashboard-note">Loading renewal settings...</p>
+        </div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Your Active Package</h2>
+        <div id="activePackage" class="dashboard-card">Loading active package...</div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Payment History</h2>
+        <div id="paymentHistory" class="dashboard-card">Loading payment history...</div>
+    </section>
+
+    <section class="dashboard-section">
+        <h2>Available Internet Packages</h2>
+        <div id="dashboardPackages" class="package-container"></div>
+    </section>
+</main>
+<script src="config.js"></script>
+<script src="script.js"></script>
+</body>
+</html>

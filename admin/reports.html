@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TopSpeed Net Admin - Reports</title>
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body>
+  <div class="admin-shell">
+    <aside class="sidebar">
+      <div class="brand">TopSpeed Net
+        <small>Admin Console</small>
+      </div>
+      <nav>
+        <a href="dashboard.html" data-nav="dashboard">Dashboard</a>
+        <a href="packages.html" data-nav="packages">Packages</a>
+        <a href="customers.html" data-nav="customers">Customers</a>
+        <a href="payments.html" data-nav="payments">Payments</a>
+        <a href="reports.html" data-nav="reports">Reports</a>
+        <a href="settings.html" data-nav="settings">Settings</a>
+        <button id="logoutBtn">Logout</button>
+      </nav>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1>Reports</h1>
+          <p>Revenue and growth metrics for daily operations and strategy.</p>
+        </div>
+      </header>
+
+      <section class="card-grid">
+        <article class="stat-card">
+          <div class="label">Daily Revenue</div>
+          <div id="dailyRevenue" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Weekly Revenue</div>
+          <div id="weeklyRevenue" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Monthly Revenue</div>
+          <div id="monthlyRevenue" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Total Customers</div>
+          <div id="totalCustomers" class="value">-</div>
+        </article>
+        <article class="stat-card">
+          <div class="label">Active Customers</div>
+          <div id="activeCustomers" class="value">-</div>
+        </article>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Most Popular Package</h2></div>
+        <div class="panel-body">
+          <p id="popularPackage">-</p>
+          <div class="grid-2">
+            <div>
+              <h3>Revenue Trend (7 days)</h3>
+              <div id="revenueTrendChart" class="mini-chart"></div>
+            </div>
+            <div>
+              <h3>New Customers (7 days)</h3>
+              <div id="customerGrowthChart" class="mini-chart"></div>
+            </div>
+          </div>
+
+          <h3>Package Popularity</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Package</th>
+                  <th>Purchases</th>
+                  <th>Revenue</th>
+                </tr>
+              </thead>
+              <tbody id="packagePopularityBody"></tbody>
+            </table>
+          </div>
+          <div id="reportsMsg" class="message"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../config.js"></script>
+  <script src="common.js"></script>
+  <script src="reports.js"></script>
+</body>
+</html>
