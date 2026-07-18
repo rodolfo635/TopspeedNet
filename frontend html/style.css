@@ -924,6 +924,50 @@ nav a:hover{
     margin-bottom: 10px;
 }
 
+/* Floating Live Chat Button */
+.live-chat-btn {
+    position: fixed;
+    bottom: 110px;
+    right: 30px;
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+    transition: var(--transition);
+    z-index: 999;
+    animation: bounce 2s infinite;
+    cursor: pointer;
+}
+
+.live-chat-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 8px 30px rgba(102, 126, 234, 0.4);
+}
+
+.chat-label {
+    position: absolute;
+    bottom: -25px;
+    background: rgba(102, 126, 234, 0.9);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.3s;
+    pointer-events: none;
+}
+
+.live-chat-btn:hover .chat-label {
+    opacity: 1;
+}
+
 /* Floating WhatsApp Button */
 .whatsapp-btn {
     position: fixed;
@@ -991,6 +1035,195 @@ nav a:hover{
 .card button{
     margin-top: 15px;
     width: 100%;
+}
+
+/* Speed Test Section */
+.speed-test-section {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.1), rgba(255, 165, 0, 0.05));
+    padding: 80px 60px;
+    border-top: 3px solid var(--primary-color);
+}
+
+.speed-test-section h2 {
+    text-align: center;
+    margin-bottom: 50px;
+    font-size: 2.8rem;
+}
+
+.speed-test-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 50px;
+    align-items: center;
+}
+
+.speed-test-card {
+    background: white;
+    padding: 40px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.speed-test-card i {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+}
+
+.speed-test-card h3 {
+    font-size: 1.8rem;
+    margin-bottom: 15px;
+}
+
+.speed-test-card ul {
+    list-style: none;
+    margin: 20px 0;
+    text-align: left;
+}
+
+.speed-test-card li {
+    padding: 8px 0;
+    color: var(--text-dark);
+}
+
+.speed-test-card li i {
+    font-size: 1rem;
+    margin-right: 10px;
+    color: var(--primary-color);
+}
+
+.test-note {
+    font-size: 0.9rem;
+    color: var(--text-light);
+    margin-top: 20px;
+}
+
+.speed-test-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 30px;
+}
+
+.stat-item {
+    background: white;
+    padding: 30px;
+    border-radius: var(--border-radius);
+    text-align: center;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    border: 2px solid var(--primary-color);
+}
+
+.stat-item h4 {
+    color: var(--text-light);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: bold;
+    color: var(--primary-color);
+    margin-bottom: 5px;
+}
+
+.stat-item small {
+    color: var(--text-light);
+    font-size: 0.85rem;
+}
+
+/* Partners Section */
+.partners-section {
+    padding: 80px 60px;
+    background: white;
+}
+
+.partners-section h2 {
+    text-align: center;
+    margin-bottom: 50px;
+    font-size: 2.8rem;
+}
+
+.partners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 40px;
+    margin-top: 60px;
+}
+
+.partner-logo {
+    background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), rgba(0, 0, 0, 0.02));
+    padding: 40px;
+    border-radius: var(--border-radius);
+    text-align: center;
+    transition: var(--transition);
+    border: 2px solid transparent;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+}
+
+.partner-logo:hover {
+    border-color: var(--primary-color);
+    transform: translateY(-10px);
+    box-shadow: 0 15px 35px rgba(255, 215, 0, 0.2);
+}
+
+.partner-logo i {
+    font-size: 3rem;
+    color: var(--primary-color);
+    margin-bottom: 20px;
+    display: block;
+}
+
+.partner-logo h4 {
+    color: var(--text-dark);
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.partner-logo p {
+    color: var(--text-light);
+    font-size: 0.9rem;
+}
+
+/* Installation Steps Enhancement */
+.installation-steps {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+.step {
+    flex: 1;
+    min-width: 200px;
+    text-align: center;
+    background: white;
+    padding: 30px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transition: var(--transition);
+}
+
+.step:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 30px rgba(255, 215, 0, 0.2);
+}
+
+.step-number {
+    width: 60px;
+    height: 60px;
+    background: linear-gradient(135deg, var(--primary-color), #FFA500);
+    color: var(--dark-color);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: bold;
+    margin: 0 auto 20px;
 }
 
 /* Responsive */
@@ -1095,6 +1328,46 @@ nav a:hover{
         font-size: 1.5rem;
     }
 
+    .live-chat-btn {
+        bottom: 95px;
+        right: 20px;
+        width: 55px;
+        height: 55px;
+        font-size: 1.5rem;
+    }
+
+    .speed-test-section {
+        padding: 50px 30px;
+    }
+
+    .speed-test-container {
+        grid-template-columns: 1fr;
+        gap: 30px;
+    }
+
+    .speed-test-stats {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .partners-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 25px;
+    }
+
+    .partner-logo {
+        padding: 25px;
+    }
+
+    .partner-logo i {
+        font-size: 2.2rem;
+    }
+
+    .step {
+        min-width: 150px;
+        padding: 20px;
+    }
+
     .image-slider-track img {
         width: 250px;
         height: 160px;
@@ -1166,6 +1439,74 @@ nav a:hover{
     .image-slider-track img {
         width: 200px;
         height: 130px;
+    }
+
+    .speed-test-section {
+        padding: 40px 20px;
+    }
+
+    .speed-test-section h2 {
+        font-size: 1.8rem;
+    }
+
+    .speed-test-stats {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .stat-item {
+        padding: 20px;
+    }
+
+    .stat-value {
+        font-size: 1.6rem;
+    }
+
+    .partners-section {
+        padding: 40px 20px;
+    }
+
+    .partners-section h2 {
+        font-size: 1.8rem;
+    }
+
+    .partners-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 15px;
+    }
+
+    .partner-logo {
+        padding: 20px;
+    }
+
+    .partner-logo i {
+        font-size: 1.8rem;
+    }
+
+    .partner-logo h4 {
+        font-size: 1rem;
+    }
+
+    .installation-steps {
+        gap: 15px;
+    }
+
+    .step {
+        min-width: 100%;
+        padding: 15px;
+    }
+
+    .live-chat-btn {
+        bottom: 85px;
+        width: 50px;
+        height: 50px;
+        font-size: 1.3rem;
+    }
+
+    .whatsapp-btn {
+        width: 50px;
+        height: 50px;
+        font-size: 1.3rem;
     }
 }
 
