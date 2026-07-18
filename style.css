@@ -278,8 +278,9 @@ nav a:hover{
 .hero p {
     font-size: 1.3rem;
     max-width: 700px;
-    margin-bottom: 40px;
+    margin: 0 auto 40px;
     color: rgba(255,255,255,0.9);
+    text-align: center;
 }
 
 .hero-buttons {
